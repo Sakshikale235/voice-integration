@@ -1,0 +1,8 @@
+sounddevice==0.4.6
+numpy
+scipy
+soundfile
+vosk
+webrtcvad
+language-tool-python
+requests

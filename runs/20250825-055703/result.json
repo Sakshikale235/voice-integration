@@ -1,0 +1,14 @@
+{
+  "run_id": "20250825-055703",
+  "duration_s": 8.84,
+  "transcript": "",
+  "corrected_text": "",
+  "metrics": {
+    "words_per_minute": 0.0,
+    "fillers_per_100w": 0.0,
+    "silence_ratio": 0.5442176870748299,
+    "num_pauses": 3,
+    "volume_rms_std": 0.0017819505900486194,
+    "confidence_score": 26.9
+  }
+}

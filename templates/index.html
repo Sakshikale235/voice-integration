@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Voice Grammar Checker</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; padding: 40px; background:#f5f5f5; }
+    .card { background:white; padding:20px; border-radius:15px; width:350px; margin:auto; box-shadow:0 4px 12px rgba(0,0,0,0.1); }
+    button { padding:10px 20px; border:none; border-radius:10px; background:#4CAF50; color:white; cursor:pointer; }
+    button:disabled { background:gray; }
+    .output { text-align:left; margin-top:20px; font-size:14px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>🎙️ Speak a sentence</h2>
+    <button id="recordBtn">Start Recording</button>
+    <div class="output">
+      <p><b>Transcript:</b> <span id="transcript"></span></p>
+      <p><b>Corrected:</b> <span id="corrected"></span></p>
+      <p><b>Confidence:</b> <span id="confidence"></span></p>
+    </div>
+  </div>
+
+<script>
+let mediaRecorder;
+let chunks = [];
+const recordBtn = document.getElementById('recordBtn');
+
+recordBtn.onclick = async () => {
+  if (!mediaRecorder || mediaRecorder.state === "inactive") {
+    let stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    mediaRecorder = new MediaRecorder(stream);
+    mediaRecorder.start();
+    recordBtn.innerText = "Stop Recording";
+    chunks = [];
+
+    mediaRecorder.ondataavailable = e => chunks.push(e.data);
+    mediaRecorder.onstop = async () => {
+      let blob = new Blob(chunks, { type: "audio/wav" });
+      let formData = new FormData();
+      formData.append("audio", blob, "recording.wav");
+
+      let res = await fetch("/analyze", { method:"POST", body:formData });
+      let data = await res.json();
+
+      document.getElementById("transcript").innerText = data.transcript;
+      document.getElementById("corrected").innerText = data.corrected;
+      document.getElementById("confidence").innerText = data.confidence_score;
+    };
+  } else {
+    mediaRecorder.stop();
+    recordBtn.innerText = "Start Recording";
+  }
+};
+</script>
+</body>
+</html>
